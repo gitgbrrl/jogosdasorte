@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hi-Lo — Jogos da Sorte</title>
+  <link rel="shortcut icon" type="image/png" href="img/sorte.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --accent: #f59e0b;
+      --ok: #34d399;
+      --erro: #f87171;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(168, 85, 247, 0.08), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .titulo-wrap { text-align: left; }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.5rem, 4.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--accent), #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      max-width: 18rem;
+    }
+
+    .btn-voltar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: none;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-voltar:hover {
+      background: var(--accent);
+      color: var(--bg);
+      transform: translateX(-2px);
+    }
+
+    .painel {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 26px 22px 28px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .painel > p.sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0 auto 20px;
+      max-width: 38ch;
+      line-height: 1.55;
+    }
+
+    .cartao-atual {
+      background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 18px;
+      border: 2px solid rgba(245, 158, 11, 0.4);
+      padding: 24px 18px 28px;
+      margin-bottom: 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .bloco-numero-atual {
+      width: 100%;
+      max-width: 260px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .rotulo-principal {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .circulo-numero {
+      width: min(200px, 52vw);
+      height: min(200px, 52vw);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, rgba(245, 158, 11, 0.18), transparent 55%),
+        linear-gradient(145deg, #334155 0%, #1e293b 100%);
+      border: 3px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .numero-atual {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(3.25rem, 14vw, 4.75rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      text-shadow: 0 4px 20px rgba(245, 158, 11, 0.25);
+    }
+
+    .faixa-proximo {
+      margin-top: 18px;
+      width: 100%;
+      max-width: 300px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+
+    .faixa-proximo.revelado {
+      border-style: solid;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .label-proximo {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .wrap-resultado {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+    }
+
+    .emoji-acerto {
+      font-size: 2.25rem;
+      line-height: 1;
+    }
+
+    .emoji-acerto.pop {
+      animation: emojiPop 0.45s ease;
+    }
+
+    @keyframes emojiPop {
+      0% { transform: scale(0); opacity: 0; }
+      55% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .numero-proximo {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.5rem, 12vw, 3.25rem);
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .numero-proximo.visivel {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .numero-proximo.placeholder {
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      opacity: 1;
+      transform: none;
+      font-weight: 600;
+    }
+
+    .numero-proximo.acerto-num {
+      color: #34d399;
+      text-shadow: 0 0 24px rgba(52, 211, 153, 0.45);
+    }
+
+    .botoes-hilo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-hilo {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 16px 16px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .btn-hilo:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-hilo:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-maior {
+      color: var(--bg);
+      background: linear-gradient(135deg, #10b981, #34d399);
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+    }
+    .btn-maior:hover:not(:disabled) {
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-menor {
+      color: var(--bg);
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+    }
+    .btn-menor:hover:not(:disabled) {
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45);
+    }
+
+    .linha-extra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .btn-sec {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-sec:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: var(--accent);
+    }
+
+    .msg {
+      min-height: 48px;
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 18px;
+    }
+    .msg.acerto { color: var(--ok); font-weight: 600; }
+    .msg.erro { color: var(--erro); font-weight: 600; }
+    .msg.empate { color: #fcd34d; font-weight: 600; }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .stat-box {
+      flex: 1 1 120px;
+      max-width: 160px;
+      background: rgba(51, 65, 85, 0.45);
+      border-radius: 14px;
+      padding: 14px 14px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .stat-box strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .aviso {
+      margin-top: 26px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 40ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="titulo-wrap">
+        <h1>↕️ Hi-Lo</h1>
+        <p class="tagline">Números de 1 a 100. Será que o próximo é maior ou menor?</p>
+      </div>
+      <a href="index.html" class="btn-voltar">← Início</a>
+    </header>
+
+    <div class="painel">
+      <p class="sub">Números de 1 a 100. Escolha <strong>Maior</strong> ou <strong>Menor</strong> e veja o resultado embaixo.</p>
+
+      <div class="cartao-atual">
+        <div class="bloco-numero-atual">
+          <p class="rotulo-principal">Número da vez</p>
+          <div class="circulo-numero" aria-hidden="true">
+            <div class="numero-atual" id="num-atual" aria-live="polite">—</div>
+          </div>
+        </div>
+
+        <div class="faixa-proximo" id="faixa-proximo">
+          <span class="label-proximo">RESULTADO</span>
+          <div class="wrap-resultado">
+            <span class="emoji-acerto" id="emoji-acerto" hidden aria-hidden="true">🎉</span>
+            <div class="numero-proximo placeholder" id="num-proximo">?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="botoes-hilo">
+        <button type="button" class="btn-hilo btn-maior" id="btn-maior" disabled>⬆️ Maior</button>
+        <button type="button" class="btn-hilo btn-menor" id="btn-menor" disabled>⬇️ Menor</button>
+      </div>
+
+      <div class="linha-extra">
+        <button type="button" class="btn-sec" id="btn-continuar" hidden>Próxima rodada</button>
+        <button type="button" class="btn-sec" id="btn-novo">Novo jogo</button>
+      </div>
+
+      <p class="msg" id="msg" role="status"></p>
+
+      <div class="stats">
+        <div class="stat-box">
+          <span>Pontos</span>
+          <strong id="pontos">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Sequência</span>
+          <strong id="sequencia">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Recorde</span>
+          <strong id="recorde">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <p class="aviso">Só diversão: números e pontos são fictícios. Nada de aposta real.</p>
+  </div>
+
+  <script>
+    (function () {
+      var MIN = 1;
+      var MAX = 100;
+      var PTS_ACERTO = 10;
+
+      var atual = null;
+      var aguardandoPalpite = false;
+      var pontos = 0;
+      var sequencia = 0;
+      var recorde = 0;
+
+      var elAtual = document.getElementById('num-atual');
+      var elProximo = document.getElementById('num-proximo');
+      var faixaProximo = document.getElementById('faixa-proximo');
+      var elEmoji = document.getElementById('emoji-acerto');
+      var btnMaior = document.getElementById('btn-maior');
+      var btnMenor = document.getElementById('btn-menor');
+      var btnContinuar = document.getElementById('btn-continuar');
+      var btnNovo = document.getElementById('btn-novo');
+      var elMsg = document.getElementById('msg');
+      var elPontos = document.getElementById('pontos');
+      var elSequencia = document.getElementById('sequencia');
+      var elRecorde = document.getElementById('recorde');
+
+      try {
+        var salvo = localStorage.getItem('jogosdasorte-hilo-recorde');
+        if (salvo != null) {
+          recorde = Math.max(0, parseInt(salvo, 10) || 0);
+          elRecorde.textContent = String(recorde);
+        }
+      } catch (e) {}
+
+      function salvarRecorde() {
+        try {
+          localStorage.setItem('jogosdasorte-hilo-recorde', String(recorde));
+        } catch (e) {}
+      }
+
+      function rnd() {
+        return MIN + Math.floor(Math.random() * (MAX - MIN + 1));
+      }
+
+      function atualizarBotoesExtremos() {
+        btnMaior.disabled = !aguardandoPalpite || atual >= MAX;
+        btnMenor.disabled = !aguardandoPalpite || atual <= MIN;
+      }
+
+      function tocarAcerto() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          var ctx = new Ctx();
+          if (ctx.state === 'suspended') ctx.resume();
+          var t0 = ctx.currentTime;
+          var freqs = [523.25, 659.25, 783.99];
+          for (var i = 0; i < freqs.length; i++) {
+            (function (freq, i) {
+              var o = ctx.createOscillator();
+              var g = ctx.createGain();
+              o.type = 'sine';
+              o.frequency.value = freq;
+              o.connect(g);
+              g.connect(ctx.destination);
+              var t = t0 + i * 0.07;
+              g.gain.setValueAtTime(0, t);
+              g.gain.linearRampToValueAtTime(0.11, t + 0.025);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+              o.start(t);
+              o.stop(t + 0.2);
+            })(freqs[i], i);
+          }
+          setTimeout(function () {
+            try {
+              ctx.close();
+            } catch (e2) {}
+          }, 600);
+        } catch (e) {}
+      }
+
+      function mostrarCelebracao() {
+        if (!elEmoji) return;
+        elEmoji.hidden = false;
+        elEmoji.classList.remove('pop');
+        void elEmoji.offsetWidth;
+        elEmoji.classList.add('pop');
+      }
+
+      function esconderCelebracao() {
+        if (!elEmoji) return;
+        elEmoji.hidden = true;
+        elEmoji.classList.remove('pop');
+      }
+
+      function resetProximoVisual() {
+        elProximo.classList.remove('visivel', 'acerto-num');
+        elProximo.classList.add('placeholder');
+        elProximo.textContent = '?';
+        faixaProximo.classList.remove('revelado');
+        esconderCelebracao();
+      }
+
+      function iniciarRodada() {
+        aguardandoPalpite = true;
+        atual = rnd();
+        elAtual.textContent = String(atual);
+        resetProximoVisual();
+        elMsg.textContent = '';
+        elMsg.className = 'msg';
+        btnContinuar.hidden = true;
+        atualizarBotoesExtremos();
+      }
+
+      function novoJogo() {
+        pontos = 0;
+        sequencia = 0;
+        elPontos.textContent = '0';
+        elSequencia.textContent = '0';
+        elMsg.textContent = '';
+        elMsg.className = 'msg';
+        iniciarRodada();
+      }
+
+      function resolver(palpiteMaior) {
+        if (!aguardandoPalpite || atual == null) return;
+
+        aguardandoPalpite = false;
+        btnMaior.disabled = true;
+        btnMenor.disabled = true;
+
+        var proximo = rnd();
+        elProximo.classList.remove('placeholder');
+        elProximo.textContent = String(proximo);
+        faixaProximo.classList.add('revelado');
+        requestAnimationFrame(function () {
+          elProximo.classList.add('visivel');
+        });
+
+        if (proximo === atual) {
+          elMsg.textContent = 'Empate — mesmo número. Sem pontos; sequência zerada.';
+          elMsg.className = 'msg empate';
+          sequencia = 0;
+          elSequencia.textContent = '0';
+          btnContinuar.hidden = false;
+          return;
+        }
+
+        var acertou = palpiteMaior ? proximo > atual : proximo < atual;
+
+        if (acertou) {
+          sequencia += 1;
+          pontos += PTS_ACERTO;
+          elPontos.textContent = String(pontos);
+          elSequencia.textContent = String(sequencia);
+          if (sequencia > recorde) {
+            recorde = sequencia;
+            elRecorde.textContent = String(recorde);
+            salvarRecorde();
+          }
+          elProximo.classList.add('acerto-num');
+          mostrarCelebracao();
+          tocarAcerto();
+          elMsg.textContent = 'Acertou! +' + PTS_ACERTO + ' pts.';
+          elMsg.className = 'msg acerto';
+        } else {
+          sequencia = 0;
+          elSequencia.textContent = '0';
+          elMsg.textContent = 'Não foi dessa vez.';
+          elMsg.className = 'msg erro';
+        }
+
+        atual = proximo;
+        btnContinuar.hidden = false;
+      }
+
+      btnMaior.addEventListener('click', function () {
+        resolver(true);
+      });
+      btnMenor.addEventListener('click', function () {
+        resolver(false);
+      });
+      btnContinuar.addEventListener('click', function () {
+        elAtual.textContent = String(atual);
+        resetProximoVisual();
+        elMsg.textContent = '';
+        elMsg.className = 'msg';
+        aguardandoPalpite = true;
+        btnContinuar.hidden = true;
+        atualizarBotoesExtremos();
+      });
+      btnNovo.addEventListener('click', function () {
+        novoJogo();
+      });
+
+      iniciarRodada();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plinko — Jogos da Sorte</title>
+  <link rel="shortcut icon" type="image/png" href="img/sorte.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(168, 85, 247, 0.08), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .titulo-wrap {
+      text-align: left;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.5rem, 4.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--accent), #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      max-width: 16rem;
+    }
+
+    .btn-voltar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: none;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-voltar:hover {
+      background: var(--accent);
+      color: var(--bg);
+      transform: translateX(-2px);
+    }
+
+    .painel {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 26px 22px 28px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .painel > p.sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0 auto 20px;
+      max-width: 36ch;
+      line-height: 1.55;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b1020 0%, #131c30 50%, var(--bg) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    #board {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .acoes {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .stat-box {
+      flex: 1 1 140px;
+      max-width: 200px;
+      background: rgba(51, 65, 85, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .stat-box strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-soltar {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      padding: 15px 32px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), #fbbf24);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(245, 158, 11, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .btn-soltar:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.38);
+    }
+    .btn-soltar:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .msg {
+      min-height: 32px;
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+    .msg.destaque {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .aviso {
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 40ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="titulo-wrap">
+        <h1>🎯 Plinko</h1>
+        <p class="tagline">Bolinha, pinos e sorte — sem pressa, só diversão.</p>
+      </div>
+      <a href="index.html" class="btn-voltar">← Início</a>
+    </header>
+
+    <div class="painel">
+      <p class="sub">Solte a bolinha no topo. Ela desce devagar nos pinos e para na faixa colorida embaixo — o valor × em cada faixa indica os pontos fictícios (base 100 × multiplicador).</p>
+      <div class="canvas-wrap">
+        <canvas id="board" width="420" height="456" aria-label="Tabuleiro Plinko"></canvas>
+      </div>
+
+      <div class="acoes">
+        <button type="button" class="btn-soltar" id="btn-soltar">Soltar bolinha</button>
+        <p class="msg" id="msg" role="status"></p>
+        <div class="stats">
+          <div class="stat-box">
+            <span>Pontos na sessão</span>
+            <strong id="pontos-total">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Última queda</span>
+            <strong id="ultima-queda">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="aviso">Só diversão: não há prêmios nem dinheiro real. Os pontos são fictícios.</p>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('board');
+      var ctx = canvas.getContext('2d');
+      var btnSoltar = document.getElementById('btn-soltar');
+      var elPontos = document.getElementById('pontos-total');
+      var elUltima = document.getElementById('ultima-queda');
+      var elMsg = document.getElementById('msg');
+
+      var W = canvas.width;
+      var H = canvas.height;
+
+      var pegR = 5;
+      var ballR = 9;
+      var gravity = 0.125;
+      var bouncePeg = 0.76;
+      var bounceWall = 0.84;
+      var airDrag = 0.997;
+
+      var rows = 11;
+      var spacingX = 34;
+      var topY = 72;
+      var rowGap = 33;
+
+      var pegs = [];
+      var mults = [12, 4, 2, 1, 0.5, 1, 2, 4, 12];
+      var binCount = mults.length;
+      var binW, binTop, binH;
+
+      var ball = null;
+      var pontosSessao = 0;
+      var faixaAtiva = null;
+
+      function fmtMult(m) {
+        return String(m).replace('.', ',');
+      }
+
+      function buildPegs() {
+        pegs = [];
+        for (var r = 0; r < rows; r++) {
+          var n = 3 + r;
+          var y = topY + r * rowGap;
+          var totalW = (n - 1) * spacingX;
+          var startX = (W - totalW) / 2;
+          for (var c = 0; c < n; c++) {
+            pegs.push({ x: startX + c * spacingX, y: y, r: pegR });
+          }
+        }
+        var lastRowY = topY + (rows - 1) * rowGap;
+        binH = 36;
+        binTop = lastRowY + 18;
+        binW = W / binCount;
+      }
+
+      function resetMsg() {
+        elMsg.textContent = '';
+        elMsg.classList.remove('destaque');
+      }
+
+      function spawnBall() {
+        var jitter = (Math.random() - 0.5) * 14;
+        ball = {
+          x: W / 2 + jitter,
+          y: 28,
+          vx: (Math.random() - 0.5) * 0.85,
+          vy: 0.35,
+          r: ballR,
+          settled: false
+        };
+        btnSoltar.disabled = true;
+        faixaAtiva = null;
+        resetMsg();
+        elMsg.textContent = 'Caindo…';
+      }
+
+      function resolvePeg(b, p) {
+        var dx = b.x - p.x;
+        var dy = b.y - p.y;
+        var dist = Math.hypot(dx, dy);
+        var minD = b.r + p.r;
+        if (dist >= minD || dist < 0.001) return;
+        var nx = dx / dist;
+        var ny = dy / dist;
+        var overlap = minD - dist;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+        var dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) {
+          b.vx -= 2 * dot * nx * bouncePeg;
+          b.vy -= 2 * dot * ny * bouncePeg;
+        }
+      }
+
+      function tick() {
+        if (!ball || ball.settled) return;
+
+        ball.vy += gravity;
+        ball.vx *= airDrag;
+        ball.vy *= airDrag;
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.x - ball.r < 0) {
+          ball.x = ball.r;
+          ball.vx = Math.abs(ball.vx) * bounceWall;
+        }
+        if (ball.x + ball.r > W) {
+          ball.x = W - ball.r;
+          ball.vx = -Math.abs(ball.vx) * bounceWall;
+        }
+
+        for (var i = 0; i < pegs.length; i++) {
+          resolvePeg(ball, pegs[i]);
+        }
+
+        if (ball.y + ball.r >= binTop) {
+          var idx = Math.floor(ball.x / binW);
+          if (idx < 0) idx = 0;
+          if (idx >= binCount) idx = binCount - 1;
+          var mult = mults[idx];
+          var ganho = Math.round(100 * mult);
+          pontosSessao += ganho;
+          elPontos.textContent = String(pontosSessao);
+          elUltima.textContent = '+' + ganho;
+          elMsg.textContent = '×' + fmtMult(mult) + ' — +' + ganho + ' pts';
+          elMsg.classList.add('destaque');
+          faixaAtiva = idx;
+          ball.settled = true;
+          ball.vx = 0;
+          ball.vy = 0;
+          ball.x = idx * binW + binW / 2;
+          ball.y = binTop + binH / 2;
+          btnSoltar.disabled = false;
+          return;
+        }
+
+        if (ball.y > H + 40) {
+          ball.settled = true;
+          btnSoltar.disabled = false;
+          elMsg.textContent = 'Ops! Tente de novo.';
+        }
+      }
+
+      function gameLoop() {
+        tick();
+        draw();
+        if (ball && !ball.settled) {
+          requestAnimationFrame(gameLoop);
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(0, binTop, W, binH, [0, 0, 12, 12]);
+        } else {
+          ctx.rect(0, binTop, W, binH);
+        }
+        ctx.fill();
+
+        for (var b = 0; b < binCount; b++) {
+          var x0 = b * binW;
+          var nextX = b === binCount - 1 ? W : (b + 1) * binW;
+          var colW = nextX - x0;
+          var tint = 0.04 + (b % 2) * 0.03;
+          ctx.fillStyle = 'rgba(245, 158, 11, ' + tint + ')';
+          ctx.fillRect(x0, binTop, colW, binH);
+          if (b > 0) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x0, binTop);
+            ctx.lineTo(x0, binTop + binH);
+            ctx.stroke();
+          }
+          if (faixaAtiva === b) {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+            ctx.fillRect(x0, binTop, colW, binH);
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.95)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x0 + 1, binTop + 1, colW - 2, binH - 2);
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0.5, binTop + 0.5, W - 1, binH - 1);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 12px Fredoka, Outfit, sans-serif';
+        for (var t = 0; t < binCount; t++) {
+          var tx0 = t * binW;
+          var tnext = t === binCount - 1 ? W : (t + 1) * binW;
+          var tcx = (tx0 + tnext) / 2;
+          var isBorda = t === 0 || t === binCount - 1;
+          ctx.fillStyle = isBorda ? '#fef3c7' : 'rgba(241, 245, 249, 0.92)';
+          ctx.fillText('×' + fmtMult(mults[t]), tcx, binTop + binH / 2);
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, binTop);
+        ctx.lineTo(W, binTop);
+        ctx.stroke();
+
+        for (var i = 0; i < pegs.length; i++) {
+          var p = pegs[i];
+          var g = ctx.createRadialGradient(p.x - 2, p.y - 2, 0, p.x, p.y, p.r + 2);
+          g.addColorStop(0, '#e2e8f0');
+          g.addColorStop(1, '#64748b');
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+        }
+
+        if (ball) {
+          var gb = ctx.createRadialGradient(ball.x - 3, ball.y - 3, 0, ball.x, ball.y, ball.r);
+          gb.addColorStop(0, '#fde68a');
+          gb.addColorStop(0.5, '#f59e0b');
+          gb.addColorStop(1, '#b45309');
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+          ctx.fillStyle = gb;
+          ctx.fill();
+        }
+      }
+
+      function resizeCanvas() {
+        var wrap = canvas.parentElement;
+        var maxW = Math.min(420, wrap.clientWidth || 420);
+        var scale = maxW / 420;
+        canvas.style.width = '100%';
+        canvas.style.height = (H * scale) + 'px';
+      }
+
+      buildPegs();
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      draw();
+
+      btnSoltar.addEventListener('click', function () {
+        if (ball && !ball.settled) return;
+        spawnBall();
+        requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

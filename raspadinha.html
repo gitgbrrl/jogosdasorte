@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raspadinha Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1923;
+    --surface: #1a2535;
+    --surface2: #243044;
+    --accent: #f5a623;
+    --accent2: #e8941a;
+    --accent-dark: #7a5010;
+    --text: #e8edf5;
+    --text-muted: #8a9bb5;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --purple: #9b59b6;
+    --blue: #3498db;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,25,35,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(245,166,35,0.15);
+  }
+
+  .btn-voltar {
+    background: rgba(245,166,35,0.15);
+    border: 1.5px solid var(--accent-dark);
+    color: var(--accent);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-voltar:hover { background: rgba(245,166,35,0.25); border-color: var(--accent); }
+
+  .header-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .saldo-header {
+    background: rgba(245,166,35,0.12);
+    border: 1.5px solid var(--accent-dark);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .saldo-header:hover { background: rgba(245,166,35,0.22); }
+
+  /* MAIN */
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 130px;
+    white-space: nowrap;
+  }
+  .stat-pill strong { color: var(--text); font-weight: 700; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title span { color: var(--accent); }
+
+  /* LOJA */
+  .loja-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .cartela-card {
+    background: var(--surface);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cartela-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-color, var(--accent));
+    opacity: 0.7;
+  }
+  .cartela-card:hover { transform: translateY(-2px); border-color: var(--card-color, var(--accent)); background: var(--surface2); }
+  .cartela-card.selected { border-color: var(--card-color, var(--accent)); background: var(--surface2); }
+
+  .cartela-icon { font-size: 2rem; margin-bottom: 8px; }
+  .cartela-nome {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .cartela-desc { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+  .cartela-preco {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(245,166,35,0.12);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .cartela-raridade {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .rar-comum { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+  .rar-incomum { background: rgba(46,204,113,0.15); color: #2ecc71; }
+  .rar-raro { background: rgba(52,152,219,0.18); color: #3498db; }
+  .rar-lendario { background: rgba(155,89,182,0.2); color: #c39bd3; }
+
+  /* AREA RASPADINHA */
+  #raspadinha-area {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .raspadinha-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .raspadinha-titulo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem;
+    color: var(--accent);
+  }
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .progress-bar {
+    width: 80px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.1s;
+  }
+
+  /* CANVAS WRAPPER */
+  .canvas-wrapper {
+    position: relative;
+    display: inline-block;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    touch-action: none;
+    user-select: none;
+  }
+
+  #premio-layer {
+    display: block;
+    border-radius: var(--radius-sm);
+    background: #fff;
+  }
+
+  #scratch-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    border-radius: var(--radius-sm);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .empty-state {
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .empty-state .big-emoji { font-size: 3rem; margin-bottom: 12px; display: block; }
+
+  /* BOTÕES */
+  .btns-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .btn {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #1a1000;
+  }
+  .btn-primary:hover:not(:disabled) { background: #ffb833; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-secondary:hover:not(:disabled) { background: #2d3d55; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: rgba(255,255,255,0.25); }
+
+  /* RESULTADO */
+  #resultado-msg {
+    margin-top: 16px;
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    animation: fadeIn 0.4s ease;
+  }
+  .res-win { background: rgba(46,204,113,0.15); border: 1px solid rgba(46,204,113,0.35); color: #2ecc71; }
+  .res-lose { background: rgba(231,76,60,0.12); border: 1px solid rgba(231,76,60,0.3); color: #e74c3c; }
+
+  /* CONQUISTAS */
+  #conquistas-section { margin-bottom: 24px; }
+  .conquistas-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .conquista-badge {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 50px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.2s;
+  }
+  .conquista-badge.unlocked { border-color: var(--accent); color: var(--text); }
+  .conquista-badge.locked { color: var(--text-muted); filter: grayscale(1) opacity(0.5); }
+
+  /* BONUS DIARIO */
+  .bonus-banner {
+    background: linear-gradient(135deg, rgba(245,166,35,0.15), rgba(232,148,26,0.08));
+    border: 1.5px solid rgba(245,166,35,0.4);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    animation: fadeIn 0.4s;
+  }
+  .bonus-txt h3 { font-family: 'Fredoka One', cursive; font-size: 1rem; color: var(--accent); }
+  .bonus-txt p { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,10,18,0.85);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 420px;
+    width: 100%;
+    transform: translateY(12px);
+    transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal p, .modal li {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .modal ul { padding-left: 18px; }
+  .modal .aviso {
+    background: rgba(231,76,60,0.1);
+    border: 1px solid rgba(231,76,60,0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: #e74c3c;
+  }
+  .modal-close {
+    float: right;
+    background: rgba(255,255,255,0.07);
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    line-height: 30px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.13); }
+
+  /* TOAST */
+  #toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--surface2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: toastIn 0.35s ease;
+    max-width: 280px;
+  }
+  .toast.win { border-color: rgba(46,204,113,0.4); color: #2ecc71; }
+  .toast.achiev { border-color: rgba(245,166,35,0.5); color: var(--accent); }
+
+  /* CONFETE */
+  .confete { position: fixed; pointer-events: none; z-index: 3000; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .loja-grid { grid-template-columns: 1fr 1fr; }
+    .stats-bar { gap: 8px; }
+    .stat-pill { font-size: 0.75rem; padding: 7px 12px; min-width: 110px; }
+    .btns-row .btn { font-size: 0.85rem; padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="btn-voltar">← Voltar</a>
+  <div class="header-title">🎫 Raspadinha</div>
+  <div class="saldo-header" id="saldo-display" onclick="showModal('modal-info')">🪙 <span id="saldo-txt">0</span></div>
+</header>
+
+<main>
+
+  <!-- BONUS DIÁRIO -->
+  <div class="bonus-banner" id="bonus-banner" style="display:none">
+    <div class="bonus-txt">
+      <h3>🎁 Bônus diário disponível!</h3>
+      <p>Colete +200 moedas grátis hoje</p>
+    </div>
+    <button class="btn btn-primary" onclick="coletarBonus()">Coletar</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-pill">🎫 Raspadas: <strong id="stat-total">0</strong></div>
+    <div class="stat-pill">🏆 Maior prêmio: <strong id="stat-maior">0</strong>🪙</div>
+    <div class="stat-pill">✅ Vitórias: <strong id="stat-wins">0</strong></div>
+  </div>
+
+  <!-- LOJA -->
+  <div class="section-title">🛒 <span>Escolha sua cartela</span></div>
+  <div class="loja-grid" id="loja-grid"></div>
+
+  <!-- AREA RASPADINHA -->
+  <div id="raspadinha-area">
+    <div class="empty-state" id="empty-state">
+      <span class="big-emoji">🎫</span>
+      Selecione uma cartela acima e clique em <strong>Comprar e Raspar</strong> para começar!
+    </div>
+
+    <div id="jogo-area" style="display:none">
+      <div class="raspadinha-header">
+        <div class="raspadinha-titulo" id="cartela-titulo">Raspadinha</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-bar-inner" id="progress-inner" style="width:0%"></div></div>
+          <span id="progress-txt">0%</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvas-wrapper">
+        <canvas id="premio-layer"></canvas>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+
+      <div id="resultado-msg"></div>
+    </div>
+
+    <div class="btns-row">
+      <button class="btn btn-primary" id="btn-comprar" onclick="comprarCartela()" disabled>🎫 Comprar e Raspar</button>
+      <button class="btn btn-secondary" id="btn-revelar" onclick="revelarTudo()" disabled>👁 Revelar Tudo</button>
+      <button class="btn btn-ghost" onclick="showModal('modal-regras')">❓ Como funciona</button>
+    </div>
+  </div>
+
+  <!-- CONQUISTAS -->
+  <div id="conquistas-section">
+    <div class="section-title">🏅 <span>Conquistas</span></div>
+    <div class="conquistas-grid" id="conquistas-grid"></div>
+  </div>
+
+</main>
+
+<!-- MODAL REGRAS -->
+<div class="modal-overlay" id="modal-regras" onclick="closeModalOutside(event,'modal-regras')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-regras')">✕</button>
+    <h2>❓ Como funciona</h2>
+    <p>Escolha um tipo de cartela na loja e clique em <strong>Comprar e Raspar</strong>. Você poderá arrastar (ou tocar no mobile) sobre a cartela para revelar os símbolos escondidos.</p>
+    <ul>
+      <li>Quando <strong>50%</strong> da cartela for raspada, ela se revela automaticamente.</li>
+      <li>Use <strong>Revelar Tudo</strong> se preferir não arrastar.</li>
+      <li>Cartelas mais caras têm prêmios maiores e maior chance de jackpot.</li>
+    </ul>
+    <p>As mecânicas de vitória variam por tipo de cartela — três símbolos iguais, multiplicadores, etc.</p>
+    <div class="aviso">⚠️ Este jogo é uma <strong>simulação</strong> para entretenimento. Nenhuma moeda tem valor real. Jogue por diversão!</div>
+    <div class="btns-row" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="closeModal('modal-regras')">Entendido!</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INFO SALDO -->
+<div class="modal-overlay" id="modal-info" onclick="closeModalOutside(event,'modal-info')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-info')">✕</button>
+    <h2>🪙 Seu Saldo</h2>
+    <p style="font-size:2rem;font-family:'Fredoka One',cursive;color:var(--accent);text-align:center;margin:16px 0" id="saldo-modal-val">0</p>
+    <p>Colete o bônus diário (+200 moedas) uma vez por dia para continuar jogando!</p>
+    <div class="aviso">Moedas são virtuais e não têm valor real.</div>
+    <div class="btns-row" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="closeModal('modal-info')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ===================== DADOS =====================
+const CARTELAS = [
+  {
+    id: 'classica',
+    nome: 'Clássica',
+    icon: '🍋',
+    desc: 'Três iguais em linha ganham. Prêmio simples.',
+    preco: 30,
+    raridade: 'Comum',
+    rarClass: 'rar-comum',
+    color: '#f5a623',
+    cols: 3, rows: 1,
+    simbolos: ['🍋','🍒','⭐','🔔','7️⃣'],
+    gerarPremio(simbolos) {
+      // 35% chance de ganhar
+      if (Math.random() < 0.35) {
+        const s = simbolos[Math.floor(Math.random()*simbolos.length)];
+        return [s,s,s];
+      }
+      // garantir que não são iguais
+      let arr;
+      do { arr = [0,1,2].map(()=>simbolos[Math.floor(Math.random()*simbolos.length)]); }
+      while(arr[0]===arr[1]&&arr[1]===arr[2]);
+      return arr;
+    },
+    checarVitoria(grid) {
+      return grid[0]===grid[1]&&grid[1]===grid[2];
+    },
+    premioValor(grid, preco) {
+      if(!this.checarVitoria(grid)) return 0;
+      const mult = {['🍋']:2,['🍒']:3,['⭐']:5,['🔔']:8,['7️⃣']:15};
+      return Math.round(preco * (mult[grid[0]]||2));
+    },
+    descVitoria(grid) { return `3x ${grid[0]} — vitória!`; }
+  },
+  {
+    id: 'dupla',
+    nome: 'Dupla Sorte',
+    icon: '🍀',
+    desc: 'Grade 2×3. Dois pares iguais em qualquer coluna ganham.',
+    preco: 80,
+    raridade: 'Incomum',
+    rarClass: 'rar-incomum',
+    color: '#2ecc71',
+    cols: 3, rows: 2,
+    simbolos: ['🍀','💎','🌙','⚡','🎯'],
+    gerarPremio(simbolos) {
+      const par = () => {
+        const s = simbolos[Math.floor(Math.random()*simbolos.length)];
+        return [s, Math.random()<0.4?s:simbolos[Math.floor(Math.random()*simbolos.length)]];
+      };
+      const cols = [par(),par(),par()];
+      return cols.flat();
+    },
+    checarVitoria(grid) {
+      // grid: [r0c0,r0c1,r0c2,r1c0,r1c1,r1c2]
+      let pares = 0;
+      for(let c=0;c<3;c++) if(grid[c]===grid[c+3]) pares++;
+      return pares >= 2;
+    },
+    premioValor(grid, preco) {
+      if(!this.checarVitoria(grid)) return 0;
+      let pares = 0;
+      for(let c=0;c<3;c++) if(grid[c]===grid[c+3]) pares++;
+      return preco * (pares===3?6:3);
+    },
+    descVitoria(grid) {
+      let pares=0; for(let c=0;c<3;c++) if(grid[c]===grid[c+3]) pares++;
+      return pares===3?'3 pares — mega bônus!':'2 pares — vitória!';
+    }
+  },
+  {
+    id: 'multiplicador',
+    nome: 'Multiplicador',
+    icon: '💥',
+    desc: 'Raspe e encontre um número. Multiplicador × aposta.',
+    preco: 120,
+    raridade: 'Raro',
+    rarClass: 'rar-raro',
+    color: '#3498db',
+    cols: 3, rows: 2,
+    simbolos: ['❌','×2','×3','×5','×10','×20'],
+    gerarPremio(simbolos) {
+      // 1 posição especial com mult; resto é ❌
+      const mult = ['×2','×3','×5','×10','×20'];
+      const pesos = [0.35,0.25,0.18,0.12,0.04]; // 94% chance algum mult aparece
+      const chance = Math.random();
+      let grid = Array(6).fill('❌');
+      if(chance < 0.55) { // 55% ganhar
+        let m, r=Math.random(), acc=0;
+        for(let i=0;i<pesos.length;i++){acc+=pesos[i];if(r<acc){m=mult[i];break;}}
+        m = m||'×2';
+        const pos = Math.floor(Math.random()*6);
+        grid[pos] = m;
+      }
+      return grid;
+    },
+    checarVitoria(grid) { return grid.some(s=>s!=='❌'); },
+    premioValor(grid, preco) {
+      const m = grid.find(s=>s!=='❌');
+      if(!m) return 0;
+      const v = parseInt(m.replace('×',''));
+      return preco * v;
+    },
+    descVitoria(grid) { const m=grid.find(s=>s!=='❌'); return `${m} — multiplicador ativado!`; }
+  },
+  {
+    id: 'jackpot',
+    nome: 'Jackpot',
+    icon: '💰',
+    desc: 'Alto risco, alto ganho. Apenas 20% de chance, mas prêmios épicos.',
+    preco: 300,
+    raridade: 'Lendário',
+    rarClass: 'rar-lendario',
+    color: '#9b59b6',
+    cols: 3, rows: 3,
+    simbolos: ['💀','👑','💎','🌟','💰','🔥'],
+    gerarPremio(simbolos) {
+      const grid = Array(9).fill('💀');
+      if(Math.random() < 0.20) { // 20% ganhar
+        const tipo = Math.random();
+        if(tipo < 0.5) { // linha horizontal
+          const row = Math.floor(Math.random()*3);
+          const s = ['👑','💎','🌟','💰','🔥'][Math.floor(Math.random()*5)];
+          grid[row*3]=grid[row*3+1]=grid[row*3+2]=s;
+        } else { // diagonal
+          const s = ['👑','💎','🌟','💰','🔥'][Math.floor(Math.random()*5)];
+          grid[0]=grid[4]=grid[8]=s;
+        }
+      }
+      return grid;
+    },
+    checarVitoria(grid) {
+      // linhas
+      for(let r=0;r<3;r++) if(grid[r*3]!=='💀'&&grid[r*3]===grid[r*3+1]&&grid[r*3+1]===grid[r*3+2]) return true;
+      // diagonal
+      if(grid[0]!=='💀'&&grid[0]===grid[4]&&grid[4]===grid[8]) return true;
+      return false;
+    },
+    premioValor(grid, preco) {
+      if(!this.checarVitoria(grid)) return 0;
+      const s = grid.find(x=>x!=='💀');
+      const mult = {'👑':10,'💎':15,'🌟':20,'💰':30,'🔥':50};
+      return preco * (mult[s]||10);
+    },
+    descVitoria(grid) {
+      const s = grid.find(x=>x!=='💀');
+      return `JACKPOT! ${s} em linha!`;
+    }
+  }
+];
+
+const CONQUISTAS = [
+  { id:'primeira', icon:'🎉', nome:'Primeira Raspa', desc:'Raspe sua primeira cartela', checar:(s)=>s.total>=1 },
+  { id:'dez', icon:'🔟', nome:'Dez Cartelas', desc:'Raspe 10 cartelas', checar:(s)=>s.total>=10 },
+  { id:'cinquenta', icon:'5️⃣0️⃣', nome:'Cinquenta!', desc:'Raspe 50 cartelas', checar:(s)=>s.total>=50 },
+  { id:'primeiro_win', icon:'🏆', nome:'Vencedor!', desc:'Ganhe pela primeira vez', checar:(s)=>s.wins>=1 },
+  { id:'jackpot_win', icon:'💰', nome:'Jackpot!', desc:'Ganhe com a cartela Jackpot', checar:(s)=>s.jackpotWins>=1 },
+  { id:'milionario', icon:'🤑', nome:'Milionário', desc:'Acumule 5000 moedas', checar:(s)=>s.saldoMax>=5000 },
+  { id:'grande_premio', icon:'🌟', nome:'Grande Prêmio', desc:'Ganhe 1000+ moedas de uma vez', checar:(s)=>s.maiorPremio>=1000 },
+];
+
+// ===================== ESTADO =====================
+let state = {
+  saldo: 500,
+  total: 0,
+  wins: 0,
+  jackpotWins: 0,
+  maiorPremio: 0,
+  saldoMax: 500,
+  conquistasUnlocked: [],
+  ultimoBonus: ''
+};
+
+let cartelaAtual = null;
+let gridAtual = [];
+let jogoAtivo = false;
+let raspando = false;
+let areaRaspada = 0;
+let totalArea = 0;
+let revelado = false;
+
+// ===================== PERSISTENCIA =====================
+function salvar() {
+  localStorage.setItem('raspadinha_state', JSON.stringify(state));
+}
+function carregar() {
+  try {
+    const s = JSON.parse(localStorage.getItem('raspadinha_state'));
+    if(s) state = {...state,...s};
+  } catch(e){}
+}
+
+// ===================== UI =====================
+function atualizarUI() {
+  document.getElementById('saldo-txt').textContent = state.saldo.toLocaleString('pt-BR');
+  document.getElementById('saldo-modal-val').textContent = state.saldo.toLocaleString('pt-BR') + ' 🪙';
+  document.getElementById('stat-total').textContent = state.total;
+  document.getElementById('stat-maior').textContent = state.maiorPremio.toLocaleString('pt-BR');
+  document.getElementById('stat-wins').textContent = state.wins;
+}
+
+function renderLoja() {
+  const grid = document.getElementById('loja-grid');
+  grid.innerHTML = CARTELAS.map(c=>`
+    <div class="cartela-card" id="card-${c.id}" onclick="selecionarCartela('${c.id}')"
+      style="--card-color:${c.color}">
+      <span class="cartela-raridade ${c.rarClass}">${c.raridade}</span>
+      <div class="cartela-icon">${c.icon}</div>
+      <div class="cartela-nome">${c.nome}</div>
+      <div class="cartela-desc">${c.desc}</div>
+      <div class="cartela-preco">🪙 ${c.preco}</div>
+    </div>
+  `).join('');
+}
+
+function selecionarCartela(id) {
+  if(jogoAtivo) return;
+  cartelaAtual = CARTELAS.find(c=>c.id===id);
+  document.querySelectorAll('.cartela-card').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('card-'+id).classList.add('selected');
+  document.getElementById('btn-comprar').disabled = (state.saldo < cartelaAtual.preco);
+  document.getElementById('btn-revelar').disabled = true;
+}
+
+function renderConquistas() {
+  const grid = document.getElementById('conquistas-grid');
+  grid.innerHTML = CONQUISTAS.map(c=>{
+    const unlocked = state.conquistasUnlocked.includes(c.id);
+    return `<div class="conquista-badge ${unlocked?'unlocked':'locked'}" title="${c.desc}">${c.icon} ${c.nome}</div>`;
+  }).join('');
+}
+
+function checarConquistas() {
+  CONQUISTAS.forEach(c=>{
+    if(!state.conquistasUnlocked.includes(c.id) && c.checar(state)){
+      state.conquistasUnlocked.push(c.id);
+      showToast(`🏅 Conquista desbloqueada: ${c.nome}`, 'achiev');
+      renderConquistas();
+    }
+  });
+}
+
+// ===================== BONUS DIÁRIO =====================
+function checarBonus() {
+  const hoje = new Date().toISOString().slice(0,10);
+  if(state.ultimoBonus !== hoje) {
+    document.getElementById('bonus-banner').style.display = 'flex';
+  }
+}
+
+function coletarBonus() {
+  const hoje = new Date().toISOString().slice(0,10);
+  state.saldo += 200;
+  state.saldoMax = Math.max(state.saldoMax, state.saldo);
+  state.ultimoBonus = hoje;
+  salvar();
+  atualizarUI();
+  document.getElementById('bonus-banner').style.display = 'none';
+  showToast('🎁 +200 moedas coletadas!', 'win');
+}
+
+// ===================== JOGO =====================
+function comprarCartela() {
+  if(!cartelaAtual || state.saldo < cartelaAtual.preco) return;
+  state.saldo -= cartelaAtual.preco;
+  state.total++;
+  salvar();
+  atualizarUI();
+
+  gridAtual = cartelaAtual.gerarPremio(cartelaAtual.simbolos);
+  jogoAtivo = true;
+  revelado = false;
+  areaRaspada = 0;
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('jogo-area').style.display = 'block';
+  document.getElementById('cartela-titulo').textContent = cartelaAtual.icon+' '+cartelaAtual.nome;
+  document.getElementById('btn-comprar').disabled = true;
+  document.getElementById('btn-revelar').disabled = false;
+  document.getElementById('resultado-msg').style.display = 'none';
+  document.getElementById('progress-inner').style.width = '0%';
+  document.getElementById('progress-txt').textContent = '0%';
+
+  iniciarCanvas();
+}
+
+// ===================== CANVAS =====================
+function iniciarCanvas() {
+  const premioCanvas = document.getElementById('premio-layer');
+  const scratchCanvas = document.getElementById('scratch-canvas');
+  const cols = cartelaAtual.cols;
+  const rows = cartelaAtual.rows;
+
+  const CELL = 88;
+  const PAD = 12;
+  const W = cols*CELL + (cols-1)*PAD + 32;
+  const H = rows*CELL + (rows-1)*PAD + 32;
+
+  premioCanvas.width = W; premioCanvas.height = H;
+  scratchCanvas.width = W; scratchCanvas.height = H;
+  totalArea = W * H;
+
+  // Desenhar prêmio
+  const ctx = premioCanvas.getContext('2d');
+  ctx.fillStyle = '#f8f0e0';
+  roundRect(ctx, 0,0,W,H,12,'#f8f0e0');
+
+  const fontSize = CELL > 80 ? 32 : 24;
+  ctx.font = `${fontSize}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const x = 16 + c*(CELL+PAD);
+      const y = 16 + r*(CELL+PAD);
+      const sym = gridAtual[r*cols+c];
+
+      // fundo da célula
+      const grad = ctx.createLinearGradient(x,y,x,y+CELL);
+      grad.addColorStop(0,'#fff8ec');
+      grad.addColorStop(1,'#f5e8cc');
+      roundRect(ctx,x,y,CELL,CELL,10,grad);
+      ctx.strokeStyle='rgba(200,170,100,0.4)';
+      ctx.lineWidth=1;
+      ctx.strokeRect(x+0.5,y+0.5,CELL-1,CELL-1);
+
+      ctx.fillStyle='#1a1000';
+      ctx.font = `${fontSize}px serif`;
+      ctx.fillText(sym, x+CELL/2, y+CELL/2);
+    }
+  }
+
+  // Desenhar textura raspadinha
+  const sCtx = scratchCanvas.getContext('2d');
+  desenharTextura(sCtx, W, H);
+
+  // Eventos
+  scratchCanvas.onpointerdown = (e)=>{ raspando=true; scratchCanvas.setPointerCapture(e.pointerId); raspar(e,sCtx,scratchCanvas); };
+  scratchCanvas.onpointermove = (e)=>{ if(raspando) raspar(e,sCtx,scratchCanvas); };
+  scratchCanvas.onpointerup = ()=>{ raspando=false; };
+  scratchCanvas.onpointercancel = ()=>{ raspando=false; };
+}
+
+function desenharTextura(ctx, W, H) {
+  ctx.clearRect(0,0,W,H);
+  const grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#c8a840');
+  grad.addColorStop(0.3,'#e8c860');
+  grad.addColorStop(0.5,'#f0d878');
+  grad.addColorStop(0.7,'#d4a830');
+  grad.addColorStop(1,'#b89020');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,W,H);
+
+  // Ruído leve
+  ctx.save();
+  for(let i=0;i<1500;i++){
+    const x=Math.random()*W, y=Math.random()*H, a=Math.random()*0.15;
+    ctx.fillStyle=`rgba(255,255,255,${a})`;
+    ctx.fillRect(x,y,2,2);
+  }
+  // Texto "RASPE AQUI"
+  ctx.fillStyle='rgba(100,70,0,0.35)';
+  ctx.font='bold 14px Outfit,sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  for(let i=0;i<4;i++) ctx.fillText('✦ RASPE AQUI ✦', W/2, H*0.2+i*(H*0.22));
+  ctx.restore();
+}
+
+function raspar(e, ctx, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width/rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height/rect.height);
+  const r = 28;
+
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Medir porcentagem (a cada 5 movimentos)
+  if(!raspar._tick) raspar._tick = 0;
+  raspar._tick++;
+  if(raspar._tick % 4 === 0) medirArea(ctx, canvas);
+}
+
+function medirArea(ctx, canvas) {
+  const sample = 40;
+  const sw = Math.floor(canvas.width/sample);
+  const sh = Math.floor(canvas.height/sample);
+  const data = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  let transparent = 0;
+  for(let sy=0;sy<sample;sy++) for(let sx=0;sx<sample;sx++){
+    const px = Math.floor(sx*sw + sw/2);
+    const py = Math.floor(sy*sh + sh/2);
+    const idx = (py*canvas.width + px)*4 + 3;
+    if(data[idx] < 128) transparent++;
+  }
+  const pct = Math.round(transparent/(sample*sample)*100);
+  document.getElementById('progress-inner').style.width = pct+'%';
+  document.getElementById('progress-txt').textContent = pct+'%';
+  if(pct >= 50 && !revelado) revelarTudo();
+}
+
+function revelarTudo() {
+  if(revelado) return;
+  revelado = true;
+  jogoAtivo = false;
+  const canvas = document.getElementById('scratch-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  document.getElementById('progress-inner').style.width = '100%';
+  document.getElementById('progress-txt').textContent = '100%';
+  mostrarResultado();
+}
+
+function mostrarResultado() {
+  const ganhou = cartelaAtual.checarVitoria(gridAtual);
+  const premio = cartelaAtual.premioValor(gridAtual, cartelaAtual.preco);
+  const msg = document.getElementById('resultado-msg');
+
+  if(ganhou) {
+    state.saldo += premio;
+    state.wins++;
+    state.maiorPremio = Math.max(state.maiorPremio, premio);
+    state.saldoMax = Math.max(state.saldoMax, state.saldo);
+    if(cartelaAtual.id==='jackpot') state.jackpotWins++;
+
+    msg.className = 'resultado-msg res-win';
+    msg.innerHTML = `🎉 ${cartelaAtual.descVitoria(gridAtual)} +${premio} 🪙`;
+    msg.style.display = 'flex';
+    showToast(`🏆 Você ganhou ${premio} moedas!`, 'win');
+    if(premio >= 500) lancarConfete();
+  } else {
+    msg.className = 'resultado-msg res-lose';
+    msg.innerHTML = `😔 Não foi dessa vez. Tente outra cartela!`;
+    msg.style.display = 'flex';
+  }
+
+  salvar();
+  atualizarUI();
+  checarConquistas();
+  renderConquistas();
+
+  // Liberar comprar nova cartela
+  document.getElementById('btn-comprar').disabled = !cartelaAtual || state.saldo < cartelaAtual.preco;
+  document.getElementById('btn-revelar').disabled = true;
+}
+
+// ===================== HELPERS =====================
+function roundRect(ctx, x, y, w, h, r, fill) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+  if(fill) { ctx.fillStyle = fill; ctx.fill(); }
+}
+
+function showToast(msg, type='win') {
+  const wrap = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.4s'; setTimeout(()=>t.remove(),400); }, 3000);
+}
+
+function lancarConfete() {
+  for(let i=0;i<60;i++) {
+    const el = document.createElement('div');
+    el.className = 'confete';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:-20px;
+      font-size:${16+Math.random()*20}px;
+      animation: queda ${1.5+Math.random()*2}s linear ${Math.random()*0.5}s forwards;
+    `;
+    el.textContent = ['🎊','⭐','🎉','💫','✨','🌟'][Math.floor(Math.random()*6)];
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3500);
+  }
+
+  if(!document.getElementById('confete-style')) {
+    const s = document.createElement('style');
+    s.id = 'confete-style';
+    s.textContent = `@keyframes queda { to { top:110vh; transform: rotate(${Math.random()*720}deg); } }`;
+    document.head.appendChild(s);
+  }
+}
+
+function showModal(id) {
+  document.getElementById(id).classList.add('open');
+  atualizarUI();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if(e.target.id===id) closeModal(id); }
+
+// ===================== INIT =====================
+carregar();
+renderLoja();
+atualizarUI();
+renderConquistas();
+checarBonus();
+</script>
+</body>
+</html>

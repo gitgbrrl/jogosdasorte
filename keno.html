@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keno — Jogos da Sorte</title>
+  <link rel="shortcut icon" type="image/png" href="img/sorte.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --accent: #f59e0b;
+      --ok: #34d399;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(168, 85, 247, 0.08), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .titulo-wrap { text-align: left; }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.5rem, 4.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--accent), #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      max-width: 19rem;
+    }
+
+    .btn-voltar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: none;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-voltar:hover {
+      background: var(--accent);
+      color: var(--bg);
+      transform: translateX(-2px);
+    }
+
+    .painel {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px 16px 26px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .painel > p.sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0 auto 16px;
+      max-width: 38ch;
+      line-height: 1.55;
+    }
+
+    .barra-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .contador {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      color: var(--accent);
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-sec {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-sec:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    .btn-sec:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sortear {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), #fbbf24);
+      box-shadow: 0 4px 22px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .btn-sortear:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(245, 158, 11, 0.42);
+    }
+    .btn-sortear:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .grade-wrap {
+      background: linear-gradient(180deg, #0b1020 0%, #131c30 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      padding: 12px 10px;
+      margin-bottom: 16px;
+      max-height: 52vh;
+      overflow-y: auto;
+    }
+
+    .keno-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+    }
+
+    .keno-cel {
+      aspect-ratio: 1;
+      min-height: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(0.65rem, 2.2vw, 0.78rem);
+      font-weight: 600;
+      border: 1px solid rgba(71, 85, 105, 0.7);
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+      padding: 0;
+    }
+
+    .keno-cel:hover:not(:disabled) {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--text);
+    }
+
+    .keno-cel:disabled {
+      cursor: default;
+    }
+
+    .keno-cel.escolhido {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: var(--accent);
+      color: #fffbeb;
+    }
+
+    .keno-cel.sorteado {
+      background: rgba(99, 102, 241, 0.35);
+      border-color: #818cf8;
+      color: #e0e7ff;
+    }
+
+    .keno-cel.acerto {
+      background: rgba(16, 185, 129, 0.45);
+      border-color: var(--ok);
+      color: #ecfdf5;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
+    }
+
+    .keno-cel.reveal-pulse {
+      animation: pulseCel 0.35s ease;
+    }
+
+    @keyframes pulseCel {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .lista-sorteados {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 12px;
+      min-height: 1.4em;
+    }
+
+    .lista-sorteados strong {
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .msg {
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      min-height: 2.8em;
+      padding: 0 8px;
+    }
+    .msg.destaque {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      flex: 1 1 100px;
+      max-width: 150px;
+      background: rgba(51, 65, 85, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .stat-box strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .aviso {
+      margin-top: 24px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 42ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="titulo-wrap">
+        <h1>🔢 Keno</h1>
+        <p class="tagline">Escolha até 10 números; o jogo sorteia 20 de 1 a 80.</p>
+      </div>
+      <a href="index.html" class="btn-voltar">← Início</a>
+    </header>
+
+    <div class="painel">
+      <p class="sub">Toque nos números para marcar. Depois use <strong>Sortear</strong> — os 20 números vão aparecendo sozinhos. Quanto mais acertos, mais pontos fictícios.</p>
+
+      <div class="barra-acoes">
+        <span class="contador" id="contador">0 / 10 escolhidos</span>
+        <button type="button" class="btn-sec" id="btn-limpar">Limpar</button>
+        <button type="button" class="btn-sortear" id="btn-sortear" disabled>Sortear</button>
+      </div>
+
+      <p class="lista-sorteados" id="lista-sorteados" aria-live="polite"></p>
+
+      <div class="grade-wrap">
+        <div class="keno-grid" id="keno-grid"></div>
+      </div>
+
+      <p class="msg" id="msg" role="status"></p>
+
+      <div class="stats">
+        <div class="stat-box">
+          <span>Acertos agora</span>
+          <strong id="stat-acertos">—</strong>
+        </div>
+        <div class="stat-box">
+          <span>Pontos (rodada)</span>
+          <strong id="stat-pontos">—</strong>
+        </div>
+        <div class="stat-box">
+          <span>Total sessão</span>
+          <strong id="stat-total">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <p class="aviso">Só diversão: sem apostas reais. Pontos são fictícios.</p>
+  </div>
+
+  <script>
+    (function () {
+      var MAX_ESCOLHA = 10;
+      var QTD_SORTEIO = 20;
+      var MAX_NUM = 80;
+      var INTERVALO_MS = 110;
+
+      var pontosBase = [0, 0, 8, 35, 120, 450, 2000, 10000, 50000, 250000, 1000000];
+
+      function pontosPorAcertos(acertos, qtdEscolhidos) {
+        if (qtdEscolhidos < 1 || acertos < 0) return 0;
+        var alvo = Math.min(acertos, 10);
+        var base = pontosBase[alvo];
+        return Math.round(base * (qtdEscolhidos / MAX_ESCOLHA));
+      }
+
+      var escolhidos = new Set();
+      var sorteando = false;
+      var totalSessao = 0;
+      var timerId = null;
+      var celulas = {};
+
+      var grid = document.getElementById('keno-grid');
+      var contador = document.getElementById('contador');
+      var btnLimpar = document.getElementById('btn-limpar');
+      var btnSortear = document.getElementById('btn-sortear');
+      var listaSorteados = document.getElementById('lista-sorteados');
+      var elMsg = document.getElementById('msg');
+      var statAcertos = document.getElementById('stat-acertos');
+      var statPontos = document.getElementById('stat-pontos');
+      var statTotal = document.getElementById('stat-total');
+
+      function atualizarContador() {
+        contador.textContent = escolhidos.size + ' / ' + MAX_ESCOLHA + ' escolhidos';
+        btnSortear.disabled = sorteando || escolhidos.size < 1;
+      }
+
+      function limparEstadoSorteio() {
+        for (var n = 1; n <= MAX_NUM; n++) {
+          var el = celulas[n];
+          if (!el) continue;
+          el.classList.remove('sorteado', 'acerto', 'reveal-pulse');
+        }
+        listaSorteados.textContent = '';
+      }
+
+      function resetGradeInterativa() {
+        if (timerId != null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        sorteando = false;
+        limparEstadoSorteio();
+        for (var n = 1; n <= MAX_NUM; n++) {
+          var el = celulas[n];
+          if (el) el.disabled = false;
+        }
+        btnLimpar.disabled = false;
+        atualizarContador();
+      }
+
+      function toggleNum(n) {
+        if (sorteando) return;
+        var el = celulas[n];
+        if (escolhidos.has(n)) {
+          escolhidos.delete(n);
+          el.classList.remove('escolhido');
+        } else {
+          if (escolhidos.size >= MAX_ESCOLHA) return;
+          escolhidos.add(n);
+          el.classList.add('escolhido');
+        }
+        elMsg.textContent = '';
+        elMsg.className = 'msg';
+        statAcertos.textContent = '—';
+        statPontos.textContent = '—';
+        atualizarContador();
+      }
+
+      function sortearVinte() {
+        var bag = [];
+        for (var i = 1; i <= MAX_NUM; i++) bag.push(i);
+        for (var j = bag.length - 1; j > 0; j--) {
+          var k = Math.floor(Math.random() * (j + 1));
+          var t = bag[j];
+          bag[j] = bag[k];
+          bag[k] = t;
+        }
+        return bag.slice(0, QTD_SORTEIO);
+      }
+
+      function iniciarSorteio() {
+        if (sorteando || escolhidos.size < 1) return;
+        sorteando = true;
+        btnSortear.disabled = true;
+        btnLimpar.disabled = true;
+        elMsg.textContent = 'Sorteando…';
+        elMsg.className = 'msg';
+        statAcertos.textContent = '—';
+        statPontos.textContent = '—';
+
+        for (var n = 1; n <= MAX_NUM; n++) {
+          if (celulas[n]) celulas[n].disabled = true;
+        }
+
+        limparEstadoSorteio();
+
+        var sorteados = sortearVinte();
+        var revelados = [];
+        var idx = 0;
+
+        timerId = setInterval(function () {
+          if (idx >= sorteados.length) {
+            clearInterval(timerId);
+            timerId = null;
+            finalizarRodada(sorteados);
+            return;
+          }
+          var num = sorteados[idx];
+          revelados.push(num);
+          var el = celulas[num];
+          if (el) {
+            el.classList.add('sorteado');
+            el.classList.remove('reveal-pulse');
+            void el.offsetWidth;
+            el.classList.add('reveal-pulse');
+            if (escolhidos.has(num)) {
+              el.classList.add('acerto');
+            }
+          }
+          listaSorteados.innerHTML =
+            'Sorteados: <strong>' + revelados.slice().sort(function (a, b) { return a - b; }).join(', ') + '</strong>';
+          idx++;
+        }, INTERVALO_MS);
+      }
+
+      function finalizarRodada(sorteados) {
+        var acertos = 0;
+        for (var i = 0; i < sorteados.length; i++) {
+          if (escolhidos.has(sorteados[i])) acertos++;
+        }
+        var qtd = escolhidos.size;
+        var pts = pontosPorAcertos(acertos, qtd);
+        totalSessao += pts;
+        statAcertos.textContent = String(acertos);
+        statPontos.textContent = pts > 0 ? '+' + pts : '0';
+        statTotal.textContent = String(totalSessao);
+
+        if (acertos === 0) {
+          elMsg.textContent = 'Nenhum acerto nesta rodada.';
+          elMsg.className = 'msg';
+        } else {
+          elMsg.textContent = acertos + ' acerto(s) — +' + pts + ' pts fictícios.';
+          elMsg.className = 'msg destaque';
+        }
+
+        sorteando = false;
+        btnSortear.disabled = escolhidos.size < 1;
+        btnLimpar.disabled = false;
+        for (var n = 1; n <= MAX_NUM; n++) {
+          if (celulas[n]) celulas[n].disabled = false;
+        }
+      }
+
+      function montarGrade() {
+        for (var n = 1; n <= MAX_NUM; n++) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'keno-cel';
+          b.textContent = String(n);
+          b.setAttribute('aria-label', 'Número ' + n);
+          (function (num) {
+            b.addEventListener('click', function () {
+              toggleNum(num);
+            });
+          })(n);
+          grid.appendChild(b);
+          celulas[n] = b;
+        }
+        atualizarContador();
+      }
+
+      btnLimpar.addEventListener('click', function () {
+        if (sorteando) return;
+        escolhidos.clear();
+        for (var n = 1; n <= MAX_NUM; n++) {
+          var el = celulas[n];
+          if (el) el.classList.remove('escolhido');
+        }
+        limparEstadoSorteio();
+        elMsg.textContent = '';
+        elMsg.className = 'msg';
+        statAcertos.textContent = '—';
+        statPontos.textContent = '—';
+        atualizarContador();
+      });
+
+      btnSortear.addEventListener('click', function () {
+        iniciarSorteio();
+      });
+
+      montarGrade();
+    })();
+  </script>
+</body>
+</html>
